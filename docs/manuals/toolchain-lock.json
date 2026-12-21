@@ -1,0 +1,9 @@
+{
+  "base_config_id": "sha256:e4ffdbdea887d75dc9d28e0f8066cc5795baef8992d08bef1dba38471fcbc7c8",
+  "base_image": "docker.io/library/node@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31",
+  "build_mode": "local-source",
+  "package_inventory_sha256": "7fd374db03096f423f7594ffda893071539c82c9d0e936c18db69627afd31464",
+  "packages": 458,
+  "platform": "linux/amd64",
+  "schema": 2
+}

@@ -1,0 +1,27 @@
+[Unit]
+Description=VatioLens grid edge collector
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=vatiolens-edge
+Group=vatiolens-edge
+EnvironmentFile=/etc/vatiolens/grid.env
+ExecStart=/usr/local/bin/vatiolens-grid run
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=60s
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+StateDirectory=vatiolens-grid
+StateDirectoryMode=0700
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

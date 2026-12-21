@@ -1,0 +1,188 @@
+# SQL-first standalone; bootstrap.py must initialize schema and credentials.
+name: vatiolens-sql
+services:
+  mosquitto:
+    image: eclipse-mosquitto@sha256:a908c65cc8e67ec9d292ef27c2c0360dbaaee7eb1b935cdd194e67697f15dea1
+    ports:
+    - 127.0.0.1:${MQTT_PORT:-11883}:1883
+    volumes:
+    - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    - ./.mqtt-auth/passwords:/mosquitto/config/vatiolens.passwd:ro
+    - ./mosquitto.acl:/mosquitto/config/vatiolens.acl:ro
+    - mqtt-data:/mosquitto/data
+    security_opt:
+    - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+    - mqtt
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+  timescaledb:
+    image: timescale/timescaledb@sha256:c5e08f5c8adfd90b330c5812f7dd8fdf939e2169a182faa18e42895e9c041815
+    environment:
+      POSTGRES_DB: vatiolens
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${TIMESCALE_ADMIN_PASSWORD:?run bootstrap.py}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      VATIOLENS_WRITER_PASSWORD: ${TIMESCALE_WRITER_PASSWORD:?run bootstrap.py}
+      TIMESCALEDB_TELEMETRY: 'off'
+      TS_TUNE_MEMORY: 768MB
+      TS_TUNE_NUM_CPUS: '2'
+    volumes:
+    - sql-data:/var/lib/postgresql/data
+    networks:
+    - sql
+    mem_limit: 768m
+    cpus: 2.0
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - postgres
+      - -d
+      - vatiolens
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+    security_opt:
+    - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  ingestor:
+    environment:
+      VATIOLENS_DATABASE_URL: postgresql://vatiolens_writer:${TIMESCALE_WRITER_PASSWORD:?run bootstrap.py}@timescaledb:5432/vatiolens?sslmode=disable&connect_timeout=5&application_name=vatiolens-ingestor
+      VATIOLENS_MQTT_URL: tcp://mosquitto:1883
+      VATIOLENS_MQTT_CLIENT_ID: vatiolens-sql-ingestor
+      VATIOLENS_MQTT_USER: vatiolens-ingestor
+      VATIOLENS_MQTT_PASSWORD: ${MQTT_INGESTOR_PASSWORD:?run bootstrap.py}
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    networks:
+    - sql
+    - mqtt
+    user: 65532:65532
+    read_only: true
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+    build:
+      context: ../..
+      dockerfile: deploy/timescaledb/Dockerfile
+      args:
+        GO_IMAGE: golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5
+  postgrest:
+    image: postgrest/postgrest@sha256:c9dc201e555f5d8e37e7f39cdd4df0229774996e213bfd7de8d10ac609030f2c
+    environment:
+      PGRST_DB_URI: postgresql://vatiolens_api_authenticator:${API_DB_PASSWORD:?run bootstrap.py}@timescaledb:5432/vatiolens?sslmode=disable&connect_timeout=5&application_name=vatiolens-postgrest
+      PGRST_DB_SCHEMAS: api_v1
+      PGRST_DB_EXTRA_SEARCH_PATH: ''
+      PGRST_DB_PRE_REQUEST: api_private.require_reader
+      PGRST_DB_CONFIG: 'false'
+      PGRST_DB_CHANNEL_ENABLED: 'false'
+      PGRST_DB_MAX_ROWS: '1000'
+      PGRST_DB_POOL: '4'
+      PGRST_DB_POOL_ACQUISITION_TIMEOUT: '5'
+      PGRST_DB_TX_END: rollback
+      PGRST_DB_PLAN_ENABLED: 'false'
+      PGRST_DB_AGGREGATES_ENABLED: 'false'
+      PGRST_JWT_SECRET: ${API_JWT_SECRET:?run bootstrap.py}
+      PGRST_JWT_AUD: vatiolens-api
+      PGRST_JWT_CACHE_MAX_ENTRIES: '0'
+      PGRST_SERVER_HOST: 0.0.0.0
+      PGRST_SERVER_PORT: '3000'
+      PGRST_LOG_LEVEL: error
+    networks:
+    - sql
+    - frontend
+    user: 65532:65532
+    read_only: true
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+    ports:
+    - 127.0.0.1:${API_PORT:-13001}:3000
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+  grafana:
+    cap_drop:
+    - ALL
+    image: grafana/grafana@sha256:c26daa778ea9fd817be3fe606ba4b78ea4c217a7a27c1ba8f5faa4418ecc48dd
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?run bootstrap.py}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?run bootstrap.py}
+    ports:
+    - 127.0.0.1:${GRAFANA_PORT:-13000}:3000
+    volumes:
+    - grafana-data:/var/lib/grafana
+    - ./grafana/datasource.yaml:/etc/grafana/provisioning/datasources/vatiolens.yaml:ro
+    - ./grafana/dashboard.yaml:/etc/grafana/provisioning/dashboards/vatiolens.yaml:ro
+    - ../grafana-sql/energy.json:/var/lib/vatiolens/dashboards/energy.json:ro
+    - ../grafana-sql/grid.json:/var/lib/vatiolens/dashboards/grid.json:ro
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -qO-
+      - http://127.0.0.1:3000/api/health
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    security_opt:
+    - no-new-privileges:true
+    restart: unless-stopped
+    profiles:
+    - observability
+    networks:
+    - sql
+    - frontend
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+networks:
+  mqtt: {}
+  sql:
+    internal: true
+  frontend: {}
+volumes:
+  mqtt-data: {}
+  sql-data: {}
+  grafana-data: {}

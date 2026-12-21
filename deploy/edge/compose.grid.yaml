@@ -1,0 +1,21 @@
+services:
+  grid:
+    build:
+      context: ../..
+      dockerfile: deploy/edge/Dockerfile
+      target: grid
+    image: vatiolens-edge-grid:local
+    env_file: [grid.env]
+    environment:
+      VATIOLENS_SERIAL_DEVICE: /dev/vatiolens
+    group_add: ["${SERIAL_GID:?Set SERIAL_GID}"]
+    devices: ["${SERIAL_DEVICE:?Set SERIAL_DEVICE}:/dev/vatiolens:r"]
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: "on-failure:5"
+    stop_grace_period: 60s
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '3'}

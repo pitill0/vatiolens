@@ -1,0 +1,14 @@
+# Description: Rootless OCI service integration for VatioLens on CRUX
+# Maintainer: Victor Martinez, pitillo at crux-arm dot nu
+# Depends on: podman crun passt util-linux
+name=vatiolens-inverter-oci
+version=0.0.0.treeSNAPSHOT
+release=1
+source=(vatiolens-$version.tar.gz)
+build() {
+    cd "vatiolens-$version/deploy/crux-inverter-oci"
+    install -Dm755 vatiolens-inverter-oci "$PKG/etc/rc.d/vatiolens-inverter-oci"
+    install -Dm644 inverter-oci.conf.dist "$PKG/etc/vatiolens/inverter-oci.conf.dist"
+    install -Dm644 inverter-oci.env.dist "$PKG/etc/vatiolens/inverter-oci.env.dist"
+    install -Dm644 README.md "$PKG/usr/share/doc/$name/README.md"
+}

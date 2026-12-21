@@ -1,0 +1,694 @@
+{
+  "uid": "vatiolens-grid-sql-v1",
+  "title": "VatioLens — Grid monitoring (TimescaleDB)",
+  "description": "Passive SDM230 telemetry. Sign convention unverified. Energy estimates only.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "tags": [
+    "vatiolens",
+    "energy",
+    "timescaledb"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Last recorded power",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Selected range; mean is arithmetic, not time-weighted. Last recorded value is not necessarily live.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (power_last_w)::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_last_w IS NOT NULL ORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Mean window power",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Selected range; mean is arithmetic, not time-weighted. Last recorded value is not necessarily live.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ($__timeTo())::timestamptz AS time, (avg(power_mean_w))::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_mean_w IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Minimum power",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Selected range; mean is arithmetic, not time-weighted. Last recorded value is not necessarily live.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ($__timeTo())::timestamptz AS time, (min(power_min_w))::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_min_w IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Maximum power",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Selected range; mean is arithmetic, not time-weighted. Last recorded value is not necessarily live.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ($__timeTo())::timestamptz AS time, (max(power_max_w))::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_max_w IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Grid active power",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+      },
+      "description": "Signed meter power; physical sign convention unverified. Missing data are not zero.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, power_mean_w::double precision AS \"power_mean_w\" FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_mean_w IS NOT NULL ORDER BY observed_at, observed_ns, message_id"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, power_min_w::double precision AS \"power_min_w\" FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_min_w IS NOT NULL ORDER BY observed_at, observed_ns, message_id"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, power_max_w::double precision AS \"power_max_w\" FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_max_w IS NOT NULL ORDER BY observed_at, observed_ns, message_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Positive energy estimate",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Sum of recorded window estimates only, not meter counters or full-range consumption.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ($__timeTo())::timestamptz AS time, (sum(positive_energy_estimate_wh)/1000.0)::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND positive_energy_estimate_wh IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Negative energy estimate",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Sum of recorded window estimates only, not meter counters or full-range consumption.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ($__timeTo())::timestamptz AS time, (sum(negative_energy_estimate_wh)/1000.0)::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND negative_energy_estimate_wh IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Energy estimates per window",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 7
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, positive_energy_estimate_wh::double precision AS \"positive_energy_estimate_wh\" FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND positive_energy_estimate_wh IS NOT NULL ORDER BY observed_at, observed_ns, message_id"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, negative_energy_estimate_wh::double precision AS \"negative_energy_estimate_wh\" FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND negative_energy_estimate_wh IS NOT NULL ORDER BY observed_at, observed_ns, message_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watth",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Window coverage",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Coverage within recorded windows only; absent windows are not counted.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, coverage_fraction::double precision AS \"coverage_fraction\" FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND coverage_fraction IS NOT NULL ORDER BY observed_at, observed_ns, message_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Samples per window",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 7
+      },
+      "description": "One-second windows in the current deployment.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, sample_count::double precision AS \"sample_count\" FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND sample_count IS NOT NULL ORDER BY observed_at, observed_ns, message_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Discontinuities",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ($__timeTo())::timestamptz AS time, (sum(discontinuities))::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND discontinuities IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 12,
+      "title": "Recorded windows",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ($__timeTo())::timestamptz AS time, (count(power_mean_w))::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_mean_w IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 13,
+      "title": "Last recorded sample age",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Age relative to now, not to the selected range end.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, ((extract(epoch FROM now()) * 1000000000 - observed_ns) / 1000000000.0)::double precision AS value FROM telemetry.grid_telemetry WHERE source_id = 'grid-meter-01' AND observed_at >= ($__timeFrom())::timestamptz AND observed_at < ($__timeTo())::timestamptz AND power_mean_w IS NOT NULL ORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+.env
+.mqtt-auth/
+.bootstrap-private.log
+.project
+.demo/
+.demo-compose.yaml

@@ -1,0 +1,645 @@
+{
+  "uid": "vatiolens-grid-v1",
+  "title": "VatioLens \u2014 Grid monitoring",
+  "description": "Passive SDM230 telemetry. Sign convention unverified. Energy estimates only.",
+  "schemaVersion": 39,
+  "version": 2,
+  "editable": false,
+  "timezone": "browser",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "tags": [
+    "vatiolens",
+    "energy"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Last recorded power",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Selected range; mean is arithmetic, not time-weighted. Last recorded value is not necessarily live.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_last_w\") |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Mean window power",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Selected range; mean is arithmetic, not time-weighted. Last recorded value is not necessarily live.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_mean_w\") |> mean()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Minimum power",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Selected range; mean is arithmetic, not time-weighted. Last recorded value is not necessarily live.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_min_w\") |> min()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Maximum power",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Selected range; mean is arithmetic, not time-weighted. Last recorded value is not necessarily live.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_max_w\") |> max()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Grid active power",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+      },
+      "description": "Signed meter power; physical sign convention unverified. Missing data are not zero.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_mean_w\")"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_min_w\")"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_max_w\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Positive energy estimate",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Sum of recorded window estimates only, not meter counters or full-range consumption.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"positive_energy_estimate_wh\") |> sum() |> map(fn: (r) => ({r with _value: r._value / 1000.0}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Negative energy estimate",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Sum of recorded window estimates only, not meter counters or full-range consumption.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"negative_energy_estimate_wh\") |> sum() |> map(fn: (r) => ({r with _value: r._value / 1000.0}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Energy estimates per window",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 7
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"positive_energy_estimate_wh\")"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"negative_energy_estimate_wh\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watth",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Window coverage",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Coverage within recorded windows only; absent windows are not counted.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"coverage_fraction\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Samples per window",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 7
+      },
+      "description": "One-second windows in the current deployment.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"sample_count\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Discontinuities",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"discontinuities\") |> sum()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 12,
+      "title": "Recorded windows",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_mean_w\") |> count()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 13,
+      "title": "Last recorded sample age",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "vatiolens-influx-v1"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Age relative to now, not to the selected range end.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "vatiolens-influx-v1"
+          },
+          "query": "from(bucket: \"vatiolens\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"grid_telemetry\" and r.source_id == \"grid-meter-01\") |> filter(fn: (r) => r._field == \"power_mean_w\") |> last() |> map(fn: (r) => ({r with _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    }
+  ]
+}

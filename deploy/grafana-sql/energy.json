@@ -1,0 +1,1999 @@
+{
+  "uid": "vatiolens-energy-sql-v1",
+  "title": "VatioLens — Energy overview (TimescaleDB)",
+  "description": "Local energy monitoring. Signed power directions remain unverified; no inferred energy flow. Daily counters use Europe/Madrid. Primary SQL dashboard; historical imports retain explicit provenance.",
+  "schemaVersion": 39,
+  "version": 2,
+  "editable": false,
+  "timezone": "Europe/Madrid",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "tags": [
+    "vatiolens",
+    "energy",
+    "timescaledb"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "01 · Live energy overview",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 2,
+      "title": "Solar PV",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 5
+      },
+      "description": "Latest sample within 2 minutes. Signed values are not normalized; physical direction unverified.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (pv1_w + pv2_w)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND pv1_w IS NOT NULL AND pv2_w IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "title": "House load",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 5
+      },
+      "description": "Latest sample within 2 minutes. Signed values are not normalized; physical direction unverified.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (load_w)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND load_w IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Battery · signed",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 5
+      },
+      "description": "Latest sample within 2 minutes. Signed values are not normalized; physical direction unverified.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (battery_w)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND battery_w IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Grid · Eastron signed",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 5
+      },
+      "description": "Latest sample within 2 minutes. Signed values are not normalized; physical direction unverified.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (power_mean_w)::double precision AS value\nFROM telemetry.grid_telemetry\nWHERE source_id = 'grid-meter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND power_mean_w IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "title": "PV1",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Latest recorded value within 2 minutes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (pv1_w)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND pv1_w IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 7,
+      "title": "PV2",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Latest recorded value within 2 minutes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (pv2_w)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND pv2_w IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Inverter · signed",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Latest recorded value within 2 minutes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (inverter_w)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND inverter_w IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 9,
+      "title": "Battery SOC",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Latest recorded value within 2 minutes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (battery_soc_pct)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND battery_soc_pct IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 10,
+      "title": "02 · Today · Europe/Madrid",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 11,
+      "title": "PV production",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Last reported inverter daily counter since local midnight; not a sum. May be stale; see Data quality.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (pv_daily_kwh)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= date_trunc('day', now(), 'Europe/Madrid') AND observed_at < now()\n  AND pv_daily_kwh IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {},
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 12,
+      "title": "Load energy",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 11,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Last reported inverter daily counter since local midnight; not a sum. May be stale; see Data quality.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (load_daily_kwh)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= date_trunc('day', now(), 'Europe/Madrid') AND observed_at < now()\n  AND load_daily_kwh IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          },
+          "custom": {},
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 13,
+      "title": "Grid bought",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 11,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Last reported inverter daily counter since local midnight; not a sum. May be stale; see Data quality.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (grid_bought_daily_kwh)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= date_trunc('day', now(), 'Europe/Madrid') AND observed_at < now()\n  AND grid_bought_daily_kwh IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {},
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 14,
+      "title": "Grid sold",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Last reported inverter daily counter since local midnight; not a sum. May be stale; see Data quality.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (grid_sold_daily_kwh)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= date_trunc('day', now(), 'Europe/Madrid') AND observed_at < now()\n  AND grid_sold_daily_kwh IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {},
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 15,
+      "title": "Battery charge",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Last reported inverter daily counter since local midnight; not a sum. May be stale; see Data quality.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (battery_charge_daily_kwh)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= date_trunc('day', now(), 'Europe/Madrid') AND observed_at < now()\n  AND battery_charge_daily_kwh IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {},
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 16,
+      "title": "Battery discharge",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Last reported inverter daily counter since local midnight; not a sum. May be stale; see Data quality.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (battery_discharge_daily_kwh)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= date_trunc('day', now(), 'Europe/Madrid') AND observed_at < now()\n  AND battery_discharge_daily_kwh IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {},
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 17,
+      "title": "03 · Power history",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 18,
+      "title": "Solar and load",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 10
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.pv1_w)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"PV1\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.pv2_w)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"PV2\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.load_w)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"Load\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F5C518"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C99A2E"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "title": "Grid comparison · raw signs",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 10
+      },
+      "description": "Different sampling rates and potentially different measurement boundaries; no sign correction.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.power_mean_w)::double precision AS value\n  FROM telemetry.grid_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'grid-meter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"Eastron\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.grid_w)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"Inverter grid\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0B400"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "title": "Battery and inverter · raw signs",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 10
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.battery_w)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"Battery\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.inverter_w)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"Inverter\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C99A2E"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "title": "04 · Battery and electrical analytics",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 22,
+      "title": "SOC",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 8,
+        "h": 8
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.battery_soc_pct)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"battery_soc_pct\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "title": "Battery voltage",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 8,
+        "y": 41,
+        "w": 8,
+        "h": 8
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.battery_v)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"battery_v\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "title": "Battery current · signed",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 41,
+        "w": 8,
+        "h": 8
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.battery_a)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"battery_a\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "amp",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "title": "Battery temperature",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 8,
+        "h": 8
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.battery_temp_c)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"battery_temp_c\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "title": "Grid voltage",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 8,
+        "y": 49,
+        "w": 8,
+        "h": 8
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.grid_v)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"grid_v\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 27,
+      "title": "Grid frequency",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 49,
+        "w": 8,
+        "h": 8
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.grid_hz)::double precision AS value\n  FROM telemetry.inverter_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'inverter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"grid_hz\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "hertz",
+          "noValue": "No data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 28,
+      "title": "05 · Data quality",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 29,
+      "title": "Grid age",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Age relative to now; no data if absent for 5 minutes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, ((extract(epoch FROM now()) * 1000000000 - observed_ns) / 1000000000.0)::double precision AS value\nFROM telemetry.grid_telemetry\nWHERE source_id = 'grid-meter-01' AND observed_at >= now() - interval '5 minutes' AND observed_at < now()\n  AND power_mean_w IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 30,
+      "title": "Inverter age",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 58,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Age relative to now; no data if absent for 5 minutes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, ((extract(epoch FROM now()) * 1000000000 - observed_ns) / 1000000000.0)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '5 minutes' AND observed_at < now()\n  AND battery_soc_pct IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 31,
+      "title": "Correlation",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 58,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Latest metadata within 2 minutes. Expected raw value: candidate-only. Other values are not treated as verified.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (CASE WHEN correlation = 'candidate-only' THEN 1 ELSE 2 END)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND correlation IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {},
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Candidate only",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Other / inspect raw",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 32,
+      "title": "Quality",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 58,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Latest metadata within 2 minutes. Expected raw value: experimental. Other values are not treated as verified.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (CASE WHEN quality = 'experimental' THEN 1 ELSE 2 END)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND quality IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {},
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Experimental",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Other / inspect raw",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 33,
+      "title": "Grid window coverage",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Coverage of existing windows only; absent windows are not counted.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.coverage_fraction)::double precision AS value\n  FROM telemetry.grid_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'grid-meter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"coverage_fraction\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No data",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 34,
+      "title": "Grid samples per window",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 62,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH bounds AS (\n  SELECT ($__timeFrom())::timestamptz AS lo, ($__timeTo())::timestamptz AS hi\n), settings AS (\n  SELECT lo, hi, greatest(1000::bigint, $__interval_ms::bigint,\n         ceil(extract(epoch FROM hi-lo)*1000/1500)::bigint) * interval '1 millisecond' AS step\n  FROM bounds WHERE hi > lo\n), bins AS (\n  SELECT generate_series(date_bin(step, lo, timestamptz '1970-01-01 UTC'),\n         date_bin(step, hi-interval '1 microsecond', timestamptz '1970-01-01 UTC'), step) AS bucket,\n         step, hi FROM settings\n), means AS (\n  SELECT date_bin(s.step, t.observed_at, timestamptz '1970-01-01 UTC') AS bucket,\n         avg(t.sample_count)::double precision AS value\n  FROM telemetry.grid_telemetry t CROSS JOIN settings s\n  WHERE t.source_id = 'grid-meter-01' AND t.observed_at >= s.lo AND t.observed_at < s.hi\n  GROUP BY 1\n)\nSELECT least(b.bucket+b.step,b.hi) AS time, m.value AS \"sample_count\"\nFROM bins b LEFT JOIN means m USING (bucket) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 35,
+      "title": "Acquisition mode",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Latest metadata within 2 minutes. Expected raw value: cooperative-live. Other values are not treated as verified.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (CASE WHEN acquisition_mode = 'cooperative-live' THEN 1 ELSE 2 END)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND acquisition_mode IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F5C518"
+          },
+          "custom": {},
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Cooperative live",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Other / inspect raw",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 36,
+      "title": "Sign convention",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 70,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Latest metadata within 2 minutes. Expected raw value: unverified. Other values are not treated as verified.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "vatiolens-timescale-v1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "vatiolens-timescale-v1"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, (CASE WHEN sign_convention = 'unverified' THEN 1 ELSE 2 END)::double precision AS value\nFROM telemetry.inverter_telemetry\nWHERE source_id = 'inverter-01' AND observed_at >= now() - interval '2 minutes' AND observed_at < now()\n  AND sign_convention IS NOT NULL\nORDER BY observed_at DESC, observed_ns DESC, message_id DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No recent data",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "custom": {},
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Unverified",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Other / inspect raw",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto"
+      }
+    }
+  ],
+  "links": []
+}

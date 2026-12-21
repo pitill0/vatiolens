@@ -1,0 +1,16 @@
+# Requires external broker and database TLS configured independently.
+services:
+  ingestor:
+    environment:
+      VATIOLENS_MQTT_REQUIRE_TLS: 'yes'
+      VATIOLENS_MQTT_CA_FILE: ${VATIOLENS_MQTT_CA_FILE:?Set MQTT CA path inside TLS directory}
+      VATIOLENS_MQTT_CERT_FILE: ${VATIOLENS_MQTT_CERT_FILE:-}
+      VATIOLENS_MQTT_KEY_FILE: ${VATIOLENS_MQTT_KEY_FILE:-}
+      VATIOLENS_SQL_REQUIRE_TLS: 'yes'
+    volumes:
+      - type: bind
+        source: ${INGESTOR_TLS_PATH:?Set dedicated TLS client directory}
+        target: /run/vatiolens-tls
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,50 @@
+#!/bin/sh
+SSD=/sbin/start-stop-daemon
+PROG=/usr/bin/vatiolens-inverter
+PID=/run/vatiolens-inverter.pid
+LOG=/var/log/vatiolens-inverter.log
+[ "$(id -u)" = 0 ] || exit 1
+# Linux comm truncates both service scripts and the executable to 15 bytes.
+# Exclude only this lifecycle script; other live matches remain blockers.
+inverter_process_exists() {
+    for pid in $(pgrep -x vatiolens-inver || true); do
+        [ "$pid" = "$$" ] && continue
+        [ -d "/proc/$pid" ] || continue
+        return 0
+    done
+    return 1
+}
+case "$1" in
+start|stop)
+    exec 9>/run/vatiolens-inverter.lock
+    flock -x 9 || exit 1
+    ;;
+esac
+case "$1" in
+start)
+    if inverter_process_exists && ! "$SSD" --status --pidfile "$PID" --exec "$PROG"; then exit 1; fi
+    [ -f "/etc/vatiolens/inverter.conf" ] && [ ! -L "/etc/vatiolens/inverter.conf" ] && [ "$(stat -c '%u:%a' "/etc/vatiolens/inverter.conf")" = 0:600 ] || exit 1
+    . /etc/vatiolens/inverter.conf || exit 1
+    case "$RUN_UID" in ''|*[!0-9]*) exit 1;; esac
+    case "$RUN_GID" in ''|*[!0-9]*) exit 1;; esac
+    [ "$RUN_UID" -gt 0 ] && [ "$RUN_GID" -gt 0 ] || exit 1
+    [ -n "$VATIOLENS_LOGGER_ADDRESS" ] &&
+    [ -n "$VATIOLENS_LOGGER_SERIAL" ] &&
+    [ -n "$VATIOLENS_MQTT_BROKER" ] &&
+    [ "$VATIOLENS_ACCEPT_CANDIDATE" = yes ] || exit 1
+    [ -f "$LOG" ] && [ ! -L "$LOG" ] || exit 1
+    export VATIOLENS_LOGGER_ADDRESS VATIOLENS_LOGGER_SERIAL VATIOLENS_MQTT_BROKER
+    export VATIOLENS_SOURCE_ID VATIOLENS_MQTT_CLIENT_ID VATIOLENS_ACCEPT_CANDIDATE
+    export VATIOLENS_MQTT_USER VATIOLENS_MQTT_PASSWORD
+    export VATIOLENS_MQTT_REQUIRE_TLS VATIOLENS_MQTT_CA_FILE VATIOLENS_MQTT_CERT_FILE VATIOLENS_MQTT_KEY_FILE
+    export VATIOLENS_SPOOL_FORMAT VATIOLENS_SPOOL_DIR VATIOLENS_SPOOL_MAX_RECORDS VATIOLENS_SPOOL_MAX_BYTES VATIOLENS_SPOOL_RESERVE_BYTES
+    "$SSD" --start --background --make-pidfile --oknodo \
+        --pidfile "$PID" --exec "$PROG" --chuid "$RUN_UID:$RUN_GID" --output "$LOG" 9>&-
+    ;;
+stop)
+    "$SSD" --stop --retry TERM/60/KILL/5 --oknodo --pidfile "$PID" --exec "$PROG" --remove-pidfile
+    ;;
+restart) "$0" stop && "$0" start ;;
+status) "$SSD" --status --pidfile "$PID" --exec "$PROG" ;;
+*) echo "usage: $0 [start|stop|restart|status]"; exit 1 ;;
+esac

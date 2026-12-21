@@ -1,0 +1,13 @@
+user vatiolens-grid
+topic write vatiolens/v1/grid-meter-01/grid/telemetry
+
+user vatiolens-inverter
+topic write vatiolens/v1/inverter-01/inverter/telemetry
+
+user vatiolens-telegraf
+topic read vatiolens/v1/+/grid/telemetry
+topic read vatiolens/v1/+/inverter/telemetry
+
+user vatiolens-smoke
+topic write vatiolens/v1/standalone-probe/grid/telemetry
+topic write vatiolens/v1/standalone-probe/inverter/telemetry

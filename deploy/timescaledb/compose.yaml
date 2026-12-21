@@ -1,0 +1,58 @@
+name: vatiolens-timescale
+services:
+  svc-timescaledb:
+    image: ${TIMESCALE_IMAGE:-timescale/timescaledb:2.32.2-pg17-oss}
+    container_name: ${TIMESCALE_CONTAINER:-svc-timescaledb}
+    environment:
+      POSTGRES_DB: vatiolens
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${TIMESCALE_ADMIN_PASSWORD:?run bootstrap.sh}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      VATIOLENS_WRITER_PASSWORD: ${TIMESCALE_WRITER_PASSWORD:?run bootstrap.sh}
+      TIMESCALEDB_TELEMETRY: 'off'
+      TS_TUNE_MEMORY: 768MB
+      TS_TUNE_NUM_CPUS: '2'
+    volumes:
+      - ./data:/var/lib/postgresql/data
+    networks: [sql]
+    mem_limit: 768m
+    cpus: 2.0
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'vatiolens']
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+  svc-vatiolens-ingestor:
+    image: ${INGESTOR_IMAGE:-vatiolens/ingestor:037b1}
+    container_name: ${INGESTOR_CONTAINER:-svc-vatiolens-ingestor}
+    environment:
+      VATIOLENS_DATABASE_URL: postgresql://vatiolens_writer:${TIMESCALE_WRITER_PASSWORD:?run bootstrap.sh}@svc-timescaledb:5432/vatiolens?sslmode=disable&connect_timeout=5&application_name=vatiolens-ingestor
+      VATIOLENS_MQTT_URL: ${MQTT_URL:?run bootstrap.sh}
+      VATIOLENS_MQTT_CLIENT_ID: ${MQTT_CLIENT_ID:?run bootstrap.sh}
+      VATIOLENS_MQTT_USER: ${MQTT_USER:-}
+      VATIOLENS_MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+    depends_on:
+      svc-timescaledb: {condition: service_healthy}
+    networks: [sql, mqtt]
+    user: '65532:65532'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: '5m', max-file: '3'}
+networks:
+  sql:
+    internal: true
+  mqtt:
+    external: true
+    name: ${MQTT_NETWORK:?run bootstrap.sh}

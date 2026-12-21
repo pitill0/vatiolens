@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="435" viewBox="0 0 800 435" role="img" aria-label="Delivery confirmation boundaries">
+<title>Delivery confirmation boundaries</title>
+<desc>At least once across specific boundaries; no end-to-end exactly-once.</desc>
+<rect width="800" height="435" fill="white"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#526b78"/></marker></defs>
+<text x="400" y="34" text-anchor="middle" font-family="DejaVu Sans" font-size="25" font-weight="bold" fill="#183746">Delivery confirmation boundaries</text>
+<path d="M365 135 H430" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M605 190 V220" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M435 280 H370" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="25" y="80" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="195.0" y="130.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Memory stage</text>
+<text x="195.0" y="162.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Not durable</text>
+<rect x="435" y="80" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="605.0" y="130.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Edge storage</text>
+<text x="605.0" y="162.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Synced payload</text>
+<rect x="435" y="225" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="605.0" y="275.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Broker PUBACK</text>
+<text x="605.0" y="307.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Not SQL commit</text>
+<rect x="25" y="225" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="195.0" y="275.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">SQL transaction</text>
+<text x="195.0" y="307.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Then subscriber ACK</text>
+<text x="400" y="389" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="normal" fill="#183746">At least once across specific boundaries; no end-to-end</text>
+<text x="400" y="415" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="normal" fill="#183746">exactly-once.</text>
+</svg>

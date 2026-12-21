@@ -1,0 +1,15 @@
+# Description: Local-first passive Modbus energy collector
+# Maintainer: Victor Martinez, pitillo at crux-arm dot nu
+# Depends on: go
+name=vatiolens-grid
+version=0.0.0.treeSNAPSHOT
+release=1
+source=(vatiolens-$version.tar.gz)
+build() {
+    cd "vatiolens-$version"
+    CGO_ENABLED=0 GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local go build -mod=vendor -trimpath -ldflags '-s -w' -o vatiolens-grid ./cmd/vatiolens-grid
+    install -Dm755 vatiolens-grid "$PKG/usr/bin/vatiolens-grid"
+    install -Dm755 deploy/crux/vatiolens "$PKG/etc/rc.d/vatiolens"
+    install -Dm644 deploy/crux/vatiolens.conf "$PKG/etc/vatiolens/grid.conf.dist"
+    install -Dm644 deploy/crux/README.md "$PKG/usr/share/doc/$name/README.md"
+}

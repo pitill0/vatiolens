@@ -1,0 +1,106 @@
+{
+  "daily-counters.png": {
+    "border_px": 32,
+    "crop": [
+      0,
+      0,
+      2360,
+      582
+    ],
+    "height_px": 646,
+    "sha256": "863dcf9ea4a53bb1f0d3e0f7c864c3353cb47abc454bc446a369bdee2e8c3c2e",
+    "source": "daily-counters.png",
+    "width_px": 2424
+  },
+  "degraded-grid.png": {
+    "border_px": 32,
+    "crop": [
+      220,
+      0,
+      2660,
+      2500
+    ],
+    "height_px": 2564,
+    "sha256": "a7de60bd969e011cc1273e347eb8be13a9b33bfd53b5a0685088e945591225d1",
+    "source": "degraded-grid.png",
+    "width_px": 2504
+  },
+  "diagnostics.png": {
+    "border_px": 32,
+    "crop": [
+      220,
+      0,
+      2660,
+      1160
+    ],
+    "height_px": 1224,
+    "sha256": "d8c7ba5b60397bc07c4aff35c002cf32c76bb7d7564e58e6df2fd25055560644",
+    "source": "diagnostics.png",
+    "width_px": 2504
+  },
+  "history-24h.png": {
+    "border_px": 32,
+    "crop": [
+      220,
+      0,
+      2660,
+      2700
+    ],
+    "height_px": 2764,
+    "sha256": "97dec26bf096b4975fb99dd8471f67c9ec416bf073ae72cc529cf1e1586be6bf",
+    "source": "history-24h.png",
+    "width_px": 2504
+  },
+  "mobile-counters.png": {
+    "border_px": 32,
+    "crop": [
+      0,
+      2040,
+      780,
+      2860
+    ],
+    "height_px": 884,
+    "sha256": "11cd6b7242af178567eb6041cc4693bff202bef9acf24b697794c368119b42d0",
+    "source": "overview-mobile.png",
+    "width_px": 844
+  },
+  "mobile-flow.png": {
+    "border_px": 32,
+    "crop": [
+      0,
+      0,
+      780,
+      2040
+    ],
+    "height_px": 2104,
+    "sha256": "631dcff0015884351545de3c6aac43d3fa45a08a5644968b1ca92d85e4d42444",
+    "source": "overview-mobile.png",
+    "width_px": 844
+  },
+  "overview-dark.png": {
+    "border_px": 32,
+    "crop": [
+      220,
+      0,
+      2660,
+      2500
+    ],
+    "height_px": 2564,
+    "sha256": "e8df90a1e523aebde974bd90b52619d499f6ddb34e7e25ffbdc14c4f78f9b413",
+    "source": "overview-dark.png",
+    "width_px": 2504
+  },
+  "overview-light.png": {
+    "border_px": 32,
+    "crop": [
+      220,
+      0,
+      2660,
+      2500
+    ],
+    "height_px": 2564,
+    "sha256": "c786665d201228208a8b911cb88154a7ec3a03f6abed45637b633098b002fa41",
+    "source": "overview-light.png",
+    "width_px": 2504
+  }
+}

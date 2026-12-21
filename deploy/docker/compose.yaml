@@ -1,0 +1,22 @@
+services:
+  collector:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: vatiolens-collector:local
+    user: "65532:65532"
+    group_add:
+      - "${SERIAL_GID:?Set SERIAL_GID}"
+    devices:
+      - "${SERIAL_DEVICE:?Set SERIAL_DEVICE}:/dev/vatiolens:r"
+    command: ["run", "-device", "/dev/vatiolens", "-broker", "${MQTT_BROKER:?Set MQTT_BROKER}", "-source", "${SOURCE_ID:-grid-meter-01}", "-client-id", "${CLIENT_ID:-vatiolens-grid-01}"]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: VatioLens
+    uid: vatiolens-influx-v1
+    type: influxdb
+    access: proxy
+    url: http://influxdb2:8086
+    jsonData:
+      version: Flux
+      organization: local
+      defaultBucket: vatiolens
+    secureJsonData:
+      token: $VATIOLENS_INFLUX_READ_TOKEN
+    editable: false

@@ -1,0 +1,56 @@
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\definecolor{VLInk}{HTML}{141414}
+\definecolor{VLGold}{HTML}{85600B}
+\definecolor{VLSolar}{HTML}{F5C518}
+\definecolor{VLMuted}{HTML}{62666B}
+\titleformat{\section}{\sffamily\Large\bfseries\color{VLInk}}{\color{VLGold}\thesection}{.8em}{}[\vspace{3pt}\color{VLGold}\titlerule]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{VLInk}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\setlength{\headheight}{28pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\fvset{breaklines=true,breakanywhere=true,fontsize=\small}
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small VatioLens}
+\fancyhead[R]{\sffamily\small\color{VLMuted}\VLDocumentTitle{} / QUALIFICATION DRAFT}
+\fancyfoot[L]{\sffamily\footnotesize\color{VLMuted} LOCAL-FIRST ENERGY OBSERVABILITY}
+\fancyfoot[R]{\sffamily\small\color{VLGold}\thepage}
+\renewcommand{\headrulewidth}{.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{VLGold}\leaders\hrule height\headrulewidth\hfill}}
+\makeatletter
+\renewcommand{\maketitle}{%
+\begin{titlepage}\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\fill[VLInk] (current page.north west) rectangle ([yshift=-46mm]current page.north east);
+\node[anchor=west,inner sep=0] at ([xshift=23mm,yshift=-23mm]current page.north west) {\includegraphics[width=83mm]{logo.png}};
+\fill[VLSolar] ([yshift=-46mm]current page.north west) rectangle ([yshift=-47mm]current page.north east);
+\end{tikzpicture}\par
+\vspace*{4.2cm}
+{\sffamily\bfseries\color{VLGold}\small DOCUMENT \VLDocumentNumber{} / TECHNICAL DOCUMENTATION\par}
+\vspace{10mm}
+{\sffamily\bfseries\color{VLInk}\fontsize{32}{37}\selectfont\VLDocumentTitle\par}
+\vspace{6mm}
+{\sffamily\Large\color{VLMuted}\VLDocumentSubtitle\par}
+\vspace{12mm}
+{\color{VLGold}\rule{.22\textwidth}{1.5pt}}\par
+\vspace{6mm}
+{\sffamily\large See your energy. Understand its flow.\par}
+\vspace{8mm}
+{\sffamily\small\color{VLMuted} Self-hosted, local-first energy telemetry\par}
+\vfill
+{\sffamily\small\color{VLMuted}\VLSourceLabel\par}
+{\ttfamily\footnotesize\VLSourceID\par}
+\vspace{4mm}
+{\sffamily\small\bfseries QUALIFICATION DRAFT / NOT A RELEASE DOCUMENT\par}
+{\sffamily\small\color{VLMuted} Monitoring only; deployment and recovery acceptance remain scope-specific.\par}
+\end{titlepage}}
+\makeatother
+\let\VLOriginalTOC\tableofcontents
+\renewcommand{\tableofcontents}{\VLOriginalTOC\clearpage}

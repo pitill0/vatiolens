@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="525" viewBox="0 0 800 525" role="img" aria-label="Synthetic midday power balance">
+<title>Synthetic midday power balance</title>
+<desc>Illustrative only; losses omitted and physical signs not certified.</desc>
+<rect width="800" height="525" fill="white"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#526b78"/></marker></defs>
+<text x="400" y="34" text-anchor="middle" font-family="DejaVu Sans" font-size="25" font-weight="bold" fill="#183746">Synthetic midday power balance</text>
+<path d="M190 192 V240" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M355 295 H400 V125 H440" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M400 295 V255 H440" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M400 295 V385 H440" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="25" y="92" width="330" height="100" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="190.0" y="137.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Solar</text>
+<text x="190.0" y="169.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">3,000 W</text>
+<rect x="25" y="245" width="330" height="100" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="190.0" y="290.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Shared supply</text>
+<text x="190.0" y="322.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">3,000 W</text>
+<rect x="445" y="75" width="330" height="100" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="610.0" y="120.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Home</text>
+<text x="610.0" y="152.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">1,000 W</text>
+<rect x="445" y="205" width="330" height="100" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="610.0" y="250.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Battery charge</text>
+<text x="610.0" y="282.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">1,500 W</text>
+<rect x="445" y="335" width="330" height="100" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="610.0" y="380.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Grid export</text>
+<text x="610.0" y="412.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">500 W</text>
+<text x="400" y="479" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="normal" fill="#183746">Illustrative only; losses omitted and physical signs not</text>
+<text x="400" y="505" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="normal" fill="#183746">certified.</text>
+</svg>

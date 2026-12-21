@@ -1,0 +1,84 @@
+{
+  "browser": "143.0.7499.4",
+  "captured_at_utc": "2026-12-18T10:26:29.002328+00:00",
+  "data": "synthetic only; relative timestamps follow capture clock",
+  "desktop_viewport_css_px": [
+    1440,
+    1440
+  ],
+  "device_scale_factor": 2,
+  "harness_sha256": "8df815ea889e6573c59f067545dcc506bafd661a22c2bcc9265fe6ab86269b27",
+  "mobile_viewport_css_px": [
+    390,
+    844
+  ],
+  "playwright": "1.57.0",
+  "revision": "6982d1a073436c9b54ebdbbcd706bde73c4529d2",
+  "screenshots": {
+    "daily-counters.png": {
+      "bytes": 79120,
+      "height_px": 582,
+      "sha256": "1c6f4fafca50f1470276c34d30ba5c5bbcc67d691d8226458004cd199f535f80",
+      "width_px": 2360
+    },
+    "degraded-grid.png": {
+      "bytes": 320197,
+      "height_px": 2880,
+      "sha256": "acd3bbdc234de66a9f397c0f745981a4a1bf391501e228fe2218bacb2bc260cd",
+      "width_px": 2880
+    },
+    "diagnostics.png": {
+      "bytes": 366897,
+      "height_px": 2880,
+      "sha256": "9fb8383c567b6ffae2bfc60c182cdcbef4342658a62634a3265bb085e016d6fc",
+      "width_px": 2880
+    },
+    "history-24h.png": {
+      "bytes": 420808,
+      "height_px": 2880,
+      "sha256": "154ce830afcd3fde5c673ce79b8bd02d5150df821acef73b0a171faf0fd0acb9",
+      "width_px": 2880
+    },
+    "overview-dark.png": {
+      "bytes": 324971,
+      "height_px": 2880,
+      "sha256": "37a6dcef1870b328125d553766a63f26016e2fd41aad03c1ccbfae855cd0ce28",
+      "width_px": 2880
+    },
+    "overview-light.png": {
+      "bytes": 320530,
+      "height_px": 2880,
+      "sha256": "c22a70506695be902e7b5e493b9d4a753151d13f6be072393548ec263a94dc51",
+      "width_px": 2880
+    },
+    "overview-mobile-dark.png": {
+      "bytes": 251314,
+      "height_px": 3000,
+      "sha256": "0b21772ff693d8459ef1990ead796eb3342e15a968f19849f43909b31706778c",
+      "width_px": 780
+    },
+    "overview-mobile.png": {
+      "bytes": 246315,
+      "height_px": 3000,
+      "sha256": "c8a9ddb06711672395a034fb85bd533790bdd3239e74681f694a051e13f07014",
+      "width_px": 780
+    },
+    "overview-tablet-dark.png": {
+      "bytes": 275992,
+      "height_px": 2150,
+      "sha256": "8f01f2a84578ded8a535b2fd0c870d5538e6c9ebfe8eade68c9306c40d14aea9",
+      "width_px": 1536
+    },
+    "overview-tablet-light.png": {
+      "bytes": 271789,
+      "height_px": 2150,
+      "sha256": "e3b71d7ac8f1859af2dc7c967b17a92acfd98a4f2ef6e4c7ab99022450e96bcb",
+      "width_px": 1536
+    }
+  },
+  "tablet_viewport_css_px": [
+    768,
+    1024
+  ],
+  "tree": "87692e07b01f75f0a1aca16c65f8c672e538fca0"
+}

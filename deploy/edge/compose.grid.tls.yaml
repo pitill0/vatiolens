@@ -1,0 +1,12 @@
+# Opt-in TLS overlay; provision a dedicated readable directory before starting.
+services:
+  grid:
+    environment:
+      VATIOLENS_MQTT_REQUIRE_TLS: 'yes'
+    volumes:
+      - type: bind
+        source: ${GRID_TLS_PATH:?Set dedicated TLS client directory}
+        target: /run/vatiolens-tls
+        read_only: true
+        bind:
+          create_host_path: false

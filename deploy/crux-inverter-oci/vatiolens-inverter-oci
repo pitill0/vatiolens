@@ -1,0 +1,103 @@
+#!/bin/bash
+set -euo pipefail
+PATH=/usr/bin:/usr/sbin:/bin:/sbin
+CONF=/etc/vatiolens/inverter-oci.conf
+ENVFILE=/etc/vatiolens/inverter-oci.env
+NAME=vatiolens-inverter
+[ "$(id -u)" = 0 ] || exit 1
+[ -f "$CONF" ] && [ ! -L "$CONF" ] && [ "$(stat -c '%u:%a' "$CONF")" = 0:600 ] || exit 1
+. "$CONF"
+: "${RUN_USER:?Configure RUN_USER}" "${IMAGE:?Configure IMAGE}"
+RUN_UID=$(id -u "$RUN_USER")
+RUN_GID=$(id -g "$RUN_USER")
+[ "$RUN_UID" -gt 0 ] && [ "$RUN_GID" -gt 0 ]
+RUN_HOME=$(getent passwd "$RUN_USER" | cut -d: -f6)
+[ -n "$RUN_HOME" ] && [ -d "$RUN_HOME" ]
+RUNDIR=/run/user/$RUN_UID
+pod() {
+    /usr/bin/setpriv --reuid="$RUN_UID" --regid="$RUN_GID" --init-groups \
+        /usr/bin/env -i HOME="$RUN_HOME" USER="$RUN_USER" LOGNAME="$RUN_USER" \
+        PATH="$PATH" XDG_RUNTIME_DIR="$RUNDIR" /usr/bin/podman "$@" 9>&-
+}
+prepare_runtime() {
+    [ ! -L "$RUNDIR" ]
+    if [ ! -e "$RUNDIR" ]; then
+        install -d -m0700 -o "$RUN_UID" -g "$RUN_GID" "$RUNDIR"
+    fi
+    [ -d "$RUNDIR" ] && [ "$(stat -c '%u:%g:%a' "$RUNDIR")" = "$RUN_UID:$RUN_GID:700" ]
+}
+# Serialize lifecycle calls. The root-owned lock is separate from the user store.
+exec 9>/run/vatiolens-inverter.lock
+flock -x 9
+prepare_runtime
+stop_container() {
+    if pod container exists "$NAME"; then
+        if [ "$(pod inspect --format '{{.State.Running}}' "$NAME")" = true ]; then
+            pod stop --time 60 "$NAME"
+        fi
+    fi
+}
+# Linux comm truncates both service scripts and the executable to 15 bytes.
+# Exclude only this lifecycle script; other live matches remain blockers.
+inverter_process_exists() {
+    for pid in $(pgrep -x vatiolens-inver || true); do
+        [ "$pid" = "$$" ] && continue
+        [ -d "/proc/$pid" ] || continue
+        return 0
+    done
+    return 1
+}
+start_container() {
+    modprobe tun
+    test -c /dev/net/tun
+    test "$(date +%Y)" -ge 2020
+    test -f "$ENVFILE" && test ! -L "$ENVFILE"
+    test "$(stat -c '%u:%g:%a' "$ENVFILE")" = "0:$RUN_GID:640"
+    # Require immutable local image ID, not a mutable tag.
+    [[ "$IMAGE" =~ ^(sha256:)?[0-9a-f]{64}$ ]]
+    local image_id
+    image_id=$(pod image inspect --format '{{.Id}}' "$IMAGE")
+    [ "${image_id#sha256:}" = "${IMAGE#sha256:}" ]
+    if inverter_process_exists; then
+        # Linux comm truncates the executable name; reject any existing native
+        # collector unless the named OCI container is already running.
+        if ! pod container exists "$NAME" || [ "$(pod inspect --format '{{.State.Running}}' "$NAME")" != true ]; then
+            echo 'Another inverter process exists; refusing to start' >&2
+            return 1
+        fi
+    fi
+    if pod container exists "$NAME"; then
+        if [ "$(pod inspect --format '{{.State.Running}}' "$NAME")" = true ]; then
+            echo "$NAME already running; use restart to apply changes"
+            return 0
+        fi
+        # Preserve the last exit/logs in Podman until an explicit start.
+        pod rm "$NAME"
+    fi
+    local -a spool_args=()
+    if [[ -n ${SPOOL_HOST_DIR:-} ]]; then
+        [[ "$SPOOL_HOST_DIR" = /* && "$SPOOL_HOST_DIR" != *:* && -d "$SPOOL_HOST_DIR" && ! -L "$SPOOL_HOST_DIR" ]]
+        # Validate in the rootless user namespace; do not silently chown or relabel data.
+        [[ $(pod unshare stat -c '%u:%a' "$SPOOL_HOST_DIR") = 65532:700 ]]
+        spool_args=(--volume "$SPOOL_HOST_DIR:/var/lib/vatiolens-spool:rw" --env VATIOLENS_SPOOL_DIR=/var/lib/vatiolens-spool)
+    fi
+    local -a tls_args=()
+    if [[ -n ${TLS_HOST_DIR:-} ]]; then
+        [[ "$TLS_HOST_DIR" = /* && "$TLS_HOST_DIR" != *:* && -d "$TLS_HOST_DIR" && ! -L "$TLS_HOST_DIR" ]]
+        tls_args=(--volume "$TLS_HOST_DIR:/run/vatiolens-tls:ro")
+    fi
+    pod run -d --name "$NAME" --pull=never --restart=on-failure:5 --stop-timeout=60 \
+        --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+        --log-driver=k8s-file --log-opt=max-size=5mb --env-file "$ENVFILE" "${spool_args[@]}" "${tls_args[@]}" "$IMAGE"
+    sleep 2
+    [ "$(pod inspect --format '{{.State.Running}}' "$NAME")" = true ]
+}
+case "${1:-}" in
+ start) start_container;;
+ stop) stop_container;;
+ restart) stop_container; start_container;;
+ status) pod container exists "$NAME" || exit 3
+         pod inspect --format 'status={{.State.Status}} pid={{.State.Pid}} exit={{.State.ExitCode}}' "$NAME"
+         [ "$(pod inspect --format '{{.State.Running}}' "$NAME")" = true ];;
+ *) echo "Usage: $0 [start|stop|restart|status]"; exit 1;;
+esac

@@ -1,0 +1,12 @@
+/docs/report/build/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pcap
+*.pcapng
+*.bin
+__pycache__/
+
+/docs/manuals/build/

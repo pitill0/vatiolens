@@ -1,0 +1,71 @@
+name: vatiolens-standalone
+services:
+  mosquitto:
+    image: eclipse-mosquitto@sha256:a908c65cc8e67ec9d292ef27c2c0360dbaaee7eb1b935cdd194e67697f15dea1
+    ports: ['127.0.0.1:${MQTT_PORT:-11883}:1883']
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./.mqtt-auth/passwords:/mosquitto/config/vatiolens.passwd:ro
+      - ./mosquitto.acl:/mosquitto/config/vatiolens.acl:ro
+      - mqtt-data:/mosquitto/data
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  influxdb2:
+    image: influxdb@sha256:96410d41a98c02fa5fcddc44cf708e297c8afcf02cd5bb6c620d4ae6a6d12390
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: vatiolens-admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:?run bootstrap.sh}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_ADMIN_TOKEN:?run bootstrap.sh}
+      DOCKER_INFLUXDB_INIT_ORG: local
+      DOCKER_INFLUXDB_INIT_BUCKET: vatiolens
+      DOCKER_INFLUXDB_INIT_RETENTION: 2160h
+    volumes:
+      - influx-data:/var/lib/influxdb2
+      - influx-config:/etc/influxdb2
+    healthcheck:
+      test: ['CMD', 'influx', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  telegraf:
+    image: telegraf@sha256:74fa2ce3d3e0eba543bf67d022c1c6bd7e7716f0cabb53641b5696a4bd915c6f
+    environment:
+      VATIOLENS_MQTT_PASSWORD: ${MQTT_TELEGRAF_PASSWORD:?run bootstrap.sh}
+      VATIOLENS_INFLUX_TOKEN: ${INFLUX_WRITE_TOKEN:-uninitialized}
+    volumes:
+      - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    depends_on:
+      influxdb2: {condition: service_healthy}
+      mosquitto: {condition: service_started}
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  grafana:
+    cap_drop: [ALL]
+    image: grafana/grafana@sha256:c26daa778ea9fd817be3fe606ba4b78ea4c217a7a27c1ba8f5faa4418ecc48dd
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?run bootstrap.sh}
+      VATIOLENS_INFLUX_READ_TOKEN: ${INFLUX_READ_TOKEN:-uninitialized}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    ports: ['127.0.0.1:${GRAFANA_PORT:-13000}:3000']
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./dashboards:/var/lib/vatiolens/dashboards:ro
+    depends_on:
+      influxdb2: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/health']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+volumes:
+  mqtt-data:
+  influx-data:
+  influx-config:
+  grafana-data:

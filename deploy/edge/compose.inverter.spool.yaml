@@ -1,0 +1,10 @@
+services:
+  inverter:
+    environment:
+      VATIOLENS_SPOOL_DIR: /var/lib/vatiolens-spool
+    volumes:
+      - type: bind
+        source: ${INVERTER_SPOOL_PATH:?Set dedicated precreated host spool directory}
+        target: /var/lib/vatiolens-spool
+        bind:
+          create_host_path: false

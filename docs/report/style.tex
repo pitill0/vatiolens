@@ -1,0 +1,41 @@
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+% 031G branding
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{booktabs}
+\definecolor{VLInk}{HTML}{141414}
+\definecolor{VLGold}{HTML}{85600B}
+\definecolor{VLSolar}{HTML}{F5C518}
+\definecolor{VLMetal}{HTML}{C99A2E}
+\definecolor{VLMuted}{HTML}{62666B}
+\titleformat{\section}{\sffamily\Large\bfseries\color{VLInk}}{\color{VLGold}\thesection}{0.8em}{}[\vspace{2pt}\color{VLGold}\titlerule]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{VLInk}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{5pt}
+\setlength{\headheight}{25pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\colorbox{VLInk}{\includegraphics[height=17pt]{../../assets/branding/vatiolens-logo.png}}}
+\fancyhead[R]{\sffamily\small\color{VLMuted} TECHNICAL REPORT / RESEARCH}
+\fancyfoot[L]{\sffamily\footnotesize\color{VLMuted} LOCAL-FIRST ENERGY OBSERVABILITY}
+\fancyfoot[R]{\sffamily\small\color{VLGold}\thepage}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{VLMetal}\leaders\hrule height\headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.4pt}
+\makeatletter
+\renewcommand{\maketitle}{%
+\begin{titlepage}\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north west,inner sep=0] at (current page.north west) {\includegraphics[width=\paperwidth]{../../assets/branding/vatiolens-header.png}};
+\end{tikzpicture}\par
+\vspace*{4.5cm}
+{\sffamily\color{VLInk}\LARGE Design, implementation and experimental validation of a local-first energy observability platform\par}
+\vspace{1cm}
+{\sffamily\color{VLMuted}\small \@author\quad |\quad \@date\par}
+\vfill
+{\sffamily\color{VLMuted}\small Research and development report / Monitoring only\par}
+\end{titlepage}}
+\makeatother
+\let\VLOriginalTOC\tableofcontents
+\renewcommand{\tableofcontents}{\VLOriginalTOC\clearpage}

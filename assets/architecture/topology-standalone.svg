@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="470" viewBox="0 0 800 470">
+<rect width="800" height="470" fill="white"/>
+<title>Single host — proposed integrated installation</title>
+<desc>Shared failure domain; independent clean-host acceptance required.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#526b78"/></marker></defs>
+<text x="400" y="30" text-anchor="middle" font-family="DejaVu Sans" font-size="25" font-weight="bold" fill="#183746">Single host — proposed integrated installation</text>
+<rect x="30" y="90" width="340" height="115" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="200" y="135" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Local devices</text>
+<text x="200" y="169" text-anchor="middle" font-family="DejaVu Sans" font-size="21" fill="#183746">Validated interfaces</text>
+<rect x="430" y="90" width="340" height="115" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="600" y="135" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Single server</text>
+<text x="600" y="169" text-anchor="middle" font-family="DejaVu Sans" font-size="21" fill="#183746">Collectors / MQTT</text>
+<rect x="430" y="245" width="340" height="115" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="600" y="290" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Same server</text>
+<text x="600" y="324" text-anchor="middle" font-family="DejaVu Sans" font-size="21" fill="#183746">Ingestor / SQL</text>
+<rect x="30" y="245" width="340" height="115" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="200" y="290" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Local access</text>
+<text x="200" y="324" text-anchor="middle" font-family="DejaVu Sans" font-size="21" fill="#183746">API / Web</text>
+<path d="M370 147 H425" stroke="#526b78" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M600 205 V240" stroke="#526b78" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M430 302 H375" stroke="#526b78" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="400" y="400" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="#344c59">Shared failure domain; independent clean-host acceptance</text>
+<text x="400" y="426" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="#344c59">required.</text>
+</svg>

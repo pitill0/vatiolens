@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: VatioLens SQL
+    orgId: 1
+    folder: VatioLens
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/vatiolens/dashboards

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="580" viewBox="0 0 800 580" role="img" aria-label="Observation lifecycle">
+<title>Observation lifecycle</title>
+<desc>Responsibilities, not a public plug-in interface or a delivery guarantee.</desc>
+<rect width="800" height="580" fill="white"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#526b78"/></marker></defs>
+<text x="400" y="34" text-anchor="middle" font-family="DejaVu Sans" font-size="25" font-weight="bold" fill="#183746">Observation lifecycle</text>
+<path d="M365 135 H430" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M605 190 V220" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M435 280 H370" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M195 335 V365" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M365 425 H430" stroke="#526b78" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="25" y="80" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="195.0" y="130.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Acquire</text>
+<text x="195.0" y="162.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Source-specific decode</text>
+<rect x="435" y="80" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="605.0" y="130.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Stage and persist</text>
+<text x="605.0" y="162.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Original identity</text>
+<rect x="435" y="225" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="605.0" y="275.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">MQTT delivery</text>
+<text x="605.0" y="307.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Retry original bytes</text>
+<rect x="25" y="225" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="195.0" y="275.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">SQL ingestion</text>
+<text x="195.0" y="307.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Validate and reconcile</text>
+<rect x="25" y="370" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="195.0" y="420.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Restricted reads</text>
+<text x="195.0" y="452.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Quality and freshness</text>
+<rect x="435" y="370" width="340" height="110" rx="12" fill="#edf5f5" stroke="#287c80" stroke-width="2"/>
+<text x="605.0" y="420.0" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#183746">Presentation</text>
+<text x="605.0" y="452.0" text-anchor="middle" font-family="DejaVu Sans" font-size="21" font-weight="normal" fill="#183746">Gaps are not zero</text>
+<text x="400" y="534" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="normal" fill="#183746">Responsibilities, not a public plug-in interface or a delivery</text>
+<text x="400" y="560" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="normal" fill="#183746">guarantee.</text>
+</svg>

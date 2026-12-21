@@ -1,0 +1,21 @@
+services:
+  inverter:
+    image: ${INVERTER_IMAGE:-vatiolens-inverter:local}
+    user: "65532:65532"
+    environment:
+      VATIOLENS_LOGGER_ADDRESS: "${LOGGER_ADDRESS:?Set LOGGER_ADDRESS}"
+      VATIOLENS_LOGGER_SERIAL: "${LOGGER_SERIAL:?Set LOGGER_SERIAL}"
+      VATIOLENS_MQTT_BROKER: "${MQTT_BROKER:?Set MQTT_BROKER}"
+      VATIOLENS_SOURCE_ID: "${SOURCE_ID:-inverter-01}"
+      VATIOLENS_MQTT_CLIENT_ID: "${CLIENT_ID:-vatiolens-inverter-01}"
+      VATIOLENS_ACCEPT_CANDIDATE: "${ACCEPT_CANDIDATE:-no}"
+    restart: "no"
+    stop_grace_period: 60s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

@@ -1,0 +1,48 @@
+#!/bin/sh
+# /etc/rc.d/vatiolens: start/stop VatioLens
+
+SSD=/sbin/start-stop-daemon
+PROG=/usr/bin/vatiolens-grid
+PID=/run/vatiolens.pid
+LOG=/var/log/vatiolens-native.log
+
+case $1 in
+start)
+        [ -f "/etc/vatiolens/grid.conf" ] && [ ! -L "/etc/vatiolens/grid.conf" ] && [ "$(stat -c '%u:%a' "/etc/vatiolens/grid.conf")" = 0:600 ] || exit 1
+    . /etc/vatiolens/grid.conf || exit 1
+        [ -n "$RUN_UID" ] && [ "$RUN_UID" != 0 ] && \
+                [ -n "$SERIAL_GID" ] && [ -c "$DEVICE" ] && \
+                [ -n "$BROKER" ] || exit 1
+        export VATIOLENS_MQTT_USER VATIOLENS_MQTT_PASSWORD
+        export VATIOLENS_MQTT_REQUIRE_TLS VATIOLENS_MQTT_CA_FILE VATIOLENS_MQTT_CERT_FILE VATIOLENS_MQTT_KEY_FILE
+        export VATIOLENS_SPOOL_FORMAT VATIOLENS_SPOOL_DIR VATIOLENS_SPOOL_MAX_RECORDS VATIOLENS_SPOOL_MAX_BYTES VATIOLENS_SPOOL_RESERVE_BYTES
+        $SSD --start --background --make-pidfile --oknodo \
+                --pidfile "$PID" --exec "$PROG" \
+                --chuid "$RUN_UID:$SERIAL_GID" --output "$LOG" -- \
+                run -device "$DEVICE" -broker "$BROKER" \
+                -source "$SOURCE_ID" -client-id "$CLIENT_ID"
+        ;;
+stop)
+        $SSD --stop --retry TERM/60/KILL/5 --oknodo \
+                --pidfile "$PID" --exec "$PROG" --remove-pidfile
+        ;;
+restart)
+        $0 stop && $0 start
+        ;;
+status)
+        $SSD --status --pidfile "$PID" --exec "$PROG"
+        rc=$?
+        case $rc in
+        0) echo "$PROG is running with pid $(cat "$PID")" ;;
+        1) echo "$PROG is not running but the pid file exists" ;;
+        3) echo "$PROG is not running" ;;
+        4) echo "Unable to determine the program status" ;;
+        esac
+        exit "$rc"
+        ;;
+*)
+        echo "usage: $0 [start|stop|restart|status]"
+        exit 1
+        ;;
+esac
+# End of file

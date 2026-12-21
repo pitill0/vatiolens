@@ -1,0 +1,37 @@
+name: Documentation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build local documentation toolchain
+        run: docker build --platform linux/amd64 -t vatiolens-docs:local docs/manuals
+      - name: Validate and build documentation
+        run: |
+          mkdir -p "$RUNNER_TEMP/vatiolens-docs"
+          docker run --rm --platform linux/amd64 --network=none \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/work \
+            -v "$PWD:/work:rw" -v "$RUNNER_TEMP/vatiolens-docs:/output:rw" \
+            -w /work vatiolens-docs:local sh -ec '
+              sh docs/manuals/verify-toolchain.sh
+              python3 tools/check_documentation.py
+              python3 tools/run_unit_tests.py
+              python3 tools/build_manuals.py --publication-docs --ref HEAD --output /output/manuals
+              (cd /output/manuals && sha256sum -c SHA256SUMS)
+              make -C docs/report
+              cp docs/report/build/VatioLens-Technical-Report.pdf /output/
+            '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VatioLens-Documentation
+          path: ${{ runner.temp }}/vatiolens-docs/
+          if-no-files-found: error

@@ -1,0 +1,7 @@
+# Copy to inverter-oci.conf, root:root 0600.
+RUN_USER=''
+IMAGE=''
+# Optional dedicated host directory in rootless Podman UID mapping.
+SPOOL_HOST_DIR=''
+# Optional dedicated certificate directory, read-only inside the container.
+TLS_HOST_DIR=''
