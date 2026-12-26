@@ -81,3 +81,8 @@ retention decision. The optional API passed 037B.2-R1; see [PostgREST](../postgr
 Historical import and provenance: see [InfluxDB history migration](history.md).
 
 Opt-in lifecycle (reference monitor/backup active; no automatic production expiration): [SQL lifecycle](lifecycle/README.md).
+
+
+## Optional grid energy analysis
+
+See the [grid energy analysis guide](energy-cache/README.md) for the opt-in persistent energy cache and dashboard.

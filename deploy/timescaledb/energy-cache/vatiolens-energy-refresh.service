@@ -1,0 +1,12 @@
+[Unit]
+Description=VatioLens bounded energy aggregate refresh
+After=docker.service
+ConditionPathExists=/etc/vatiolens-energy/enabled
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/vatiolens-energy/refresh.py --container svc-timescaledb --lock /run/lock/vatiolens-energy-refresh.lock
+TimeoutStartSec=55s
+Nice=15
+IOSchedulingClass=idle
+UMask=0077
+NoNewPrivileges=true

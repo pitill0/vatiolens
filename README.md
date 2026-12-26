@@ -70,3 +70,8 @@ It is provided on an "AS IS" basis, without warranties or commitments to support
 VatioLens is not a certified electrical protection, industrial safety or safety-critical control system. Operators are responsible for assessing its suitability, validating their deployments and complying with applicable safety and regulatory requirements. Electrical work should be performed by appropriately qualified personnel. Experimental profiles require independent validation.
 
 The project does not provide hosted services or official prebuilt container images. Users build and operate their own deployments. Public build procedures must not require access to the project's private infrastructure or registry.
+
+
+## Optional grid energy analysis
+
+See the [grid energy analysis guide](docs/grid-energy-analysis.md) for the opt-in persistent energy cache and dashboard.

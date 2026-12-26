@@ -1,0 +1,9 @@
+[Unit]
+Description=VatioLens energy aggregate refresh timer
+[Timer]
+OnActiveSec=5min
+OnUnitInactiveSec=5min
+AccuracySec=30s
+Unit=vatiolens-energy-refresh.service
+[Install]
+WantedBy=timers.target

@@ -18,3 +18,8 @@ The 31 data panels retain original layout, units, labels and quality mappings. L
 `grid.json` is generated from the original grid dashboard by `python3 tools/build_grid_sql_dashboard.py`. Its UID is `vatiolens-grid-sql-v1`; all 13 panels and 16 targets use the existing restricted SQL datasource. Aggregation covers the selected time range; the time series show individual stored windows, so select a short range for high-frequency data. Empty SQL counts are zero, while missing measurement values remain NULL. The last sample age uses original nanoseconds. Raw sign remains unverified.
 
 The standalone observability profile provisions both dashboards; the isolated demo derives a synthetic-only variant of each. For an existing reference Grafana with the SQL datasource and grants already installed, stage `grid.json` in its existing dashboard provisioning directory as a readable, uniquely named file, check for UID collisions, reload dashboard provisioning and verify all targets. Do not overwrite or delete the legacy UID. This migration candidate does not change the live reference Grafana.
+
+
+## Optional grid energy analysis
+
+See the [grid energy analysis guide](../timescaledb/energy-cache/README.md) for the opt-in persistent energy cache and dashboard.
