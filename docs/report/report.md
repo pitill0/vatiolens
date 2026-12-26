@@ -408,3 +408,7 @@ Reference links retained from the repository (exact hardware revisions and curre
 - [eastron-modbus-wiretap](https://github.com/LubosD/eastron-modbus-wiretap), reviewed revision `8fad18d`.
 - [MBMD](https://github.com/volkszaehler/mbmd), active acquisition reference.
 - [Home Assistant Solarman integration](https://github.com/StephanJoubert/home_assistant_solarman), candidate for a separate investigation.
+
+# Persistent grid energy analysis
+
+The optional analytical extension uses rebuildable daily aggregates, selective invalidation and bounded background refresh. Historical backfill matched the qualified reference. Cache-only panel SQL took 68–85 ms in the reference deployment, compared with about 60.5 seconds for the original direct monthly query; these are different workloads. Bounded concurrent ingestion and production observations detected no additional missing windows or discontinuities. These observations do not establish universal performance or physical continuity guarantees. Energy estimates are not certified billing measurements. Historical partial-day boundaries and automatic bootstrap integration are outside the current scope.

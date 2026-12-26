@@ -979,3 +979,7 @@ Use the Reference Manual topology diagrams together with the configuration appen
 6. Rehearse recovery in isolation before accepting the installation. Keep backups outside the failure domain, preserve credentials securely and measure recovery time rather than promising a fixed RPO or RTO.
 
 For remote sites, also test the absence of upstream connectivity with local name resolution, clock, images and certificates already provisioned. For industrial or PV designs, measure load and storage at the intended source count, validate aggregation semantics independently and retain a separate safety/control system. The existing qualification ledger does not establish these scenarios as production-ready.
+
+# Optional grid energy analysis
+
+The optional extension is installed independently of the core migration ledger. Follow the versioned energy-cache deployment guide. Grafana requires only schema USAGE and SELECT on the clean and live views. The host timer runs every five minutes and uses a two-minute live cutoff lag. Monitor snapshot freshness, pending days, service results, acquisition coverage and resource use. To pause, disable the timer, remove the enabled marker and stop the refresh service; invalidation remains active. Coordinate retention and cache rebuilds. Preserve raw telemetry and verify backups. The supplied worker uses privileged Docker access and requires an explicitly reviewed host configuration.

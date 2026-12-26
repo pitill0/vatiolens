@@ -357,7 +357,7 @@ class DeploymentRegistryTests(unittest.TestCase):
         self.assertEqual(headings, ['Before you start', 'Try VatioLens',
             'Install your central server', 'Connect your energy meter', 'Connect your inverter',
             'Visualize your energy', 'Verify your installation', 'Maintain your installation',
-            'Advanced deployments'])
+            'Advanced deployments', 'Optional grid energy analysis'])
         self.assertNotIn('Source: ', body)
 
     def test_configuration_references(self):

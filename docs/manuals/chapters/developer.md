@@ -301,3 +301,7 @@ Use the Reference Manual for architectural decisions, experiments and evidence l
 This completes the Developer Guide content draft. Cross-manual consistency, reference verification, visual review, accessibility and final editorial acceptance remain separate activities. Independent deployment qualification and operational migration acceptance are not established by this editorial build.
 
 Contribute changes that preserve the distinction between what was observed, what was inferred and what remains unknown.
+
+# Optional grid energy analysis
+
+The qualified SQL is reused by the background refresh worker. Historical publication uses revision checks and consistent snapshots; live publication uses cutoff ordering. The refresh scheduler bounds work to one historical day and one live profile per tick, with best-effort fairness and SQL timeouts. Dashboard queries read presentation views without raw fallback. Validate late data, concurrent writes, source and timezone isolation, DST, rollback and acquisition continuity when changing these contracts. Reference performance measurements are scoped to the tested deployment.

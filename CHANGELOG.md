@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.0 — Grid energy analysis
+
+- Optional persistent grid energy aggregation and Grafana dashboard (issue #1).
+- Selective invalidation, late telemetry reconciliation and bounded refresh.
+- Updated deployment and operational documentation.
+- Historical partial-day edges remain unsupported; energy values are estimates.
+
+
 ## Unreleased
 
 - Reconcile existing documentation against the 13 December operational evidence; distinguish historical, deployed, qualified and candidate profiles. Record encrypted off-host PKI/Web/SQL/MQTT recovery, offline broker policy, dual-soak findings and controlled Inverter rollout; keep G0 and remaining gates open. Start 038E.0 before formal manual/CI implementation.

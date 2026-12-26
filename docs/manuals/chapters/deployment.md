@@ -355,3 +355,7 @@ The recommended path does not require the following profiles. Choose only the ex
 `deploy/timescaledb/lifecycle/README.md`
 
 The Reference Manual explains topology and contracts; the Administrator Guide documents detailed operational acceptance. Remote, industrial and isolated-site designs are potential applications, not certified profiles. Qualification applies to the specific tested architectures, source revisions and scenarios. See `docs/current-status.md` and `docs/validation.md` for evidence and outstanding limits.
+
+# Optional grid energy analysis
+
+After the basic SQL installation is working, optionally enable Grid energy analysis using the complete guide at `deploy/timescaledb/energy-cache/README.md`. Apply the extension migration only once to a qualified schema, configure the source profile, validate the worker and acquisition before enabling the host timer, and grant the actual Grafana datasource role read-only view access. Import the dashboard at `deploy/grafana-sql/grid-energy.json` and reconcile its UID with existing provisioning. Do not duplicate providers or restart acquisition services. The core bootstrap does not enable this extension automatically. Use an isolated test database and a verified recovery plan first.

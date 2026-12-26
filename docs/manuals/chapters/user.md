@@ -458,3 +458,7 @@ or credentials. For electrical safety concerns, seek a qualified professional.
 Read source, unit, time and quality together. VatioLens helps you ask better
 questions, not turn incomplete observations into certainty. Distinguish
 observation from inference.
+
+# Optional grid energy analysis
+
+The Grid energy analysis dashboard shows daily and cumulative import/export estimates, totals, coverage and data quality. Select a source and verified candidate sign mapping; Unmapped is the safe default. Pending means aggregation is incomplete, not that consumption is zero. Missing days and incomplete observations remain visible. Choose full historical days or the current-day snapshot, within a 35-day range. Historical partial-day edges are unsupported. These are observed estimates rather than billing measurements. Independent panels may briefly reflect different refresh revisions.
