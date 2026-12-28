@@ -63,6 +63,37 @@ class OperationsTests(unittest.TestCase):
             base=Path(d);target=base/'target';target.write_text('safe');link=base/'link';link.symlink_to(target)
             o.write_atomic(link,b'new');self.assertEqual(target.read_text(),'safe');self.assertFalse(link.is_symlink());self.assertEqual(link.read_bytes(),b'new')
 
+    def test_shadow_scheduler_and_legacy_delivery(self):
+        from test_health import Health
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); (root/'kuma.url').touch()
+            checks=Health().baseline()
+            report={'healthy':True,'checks':checks,'metrics':{}}
+            with patch.object(o,'require_root'), patch.object(o,'layout',return_value=('x',o.UNIT_DIR,())), patch.object(o,'safe_root',side_effect=lambda p:p), patch.object(o.identity,'MonitorDB'), patch.object(o.m,'collect',return_value=report), patch.object(o,'status_healthy',return_value=False), patch.object(o.m,'push') as push:
+                self.assertEqual(o.run(root,'test','check'),1)
+                push.assert_called_once_with(root/'kuma.url',False,allow_http=False)
+                saved=json.loads((root/'last-check.json').read_text())
+                self.assertEqual(saved['health']['status'],'DEGRADED')
+                self.assertFalse(saved['healthy'])
+        self.assertIn('health.py',o.FILES)
+
+    def test_shadow_exception_after_healthy_collect_fails_closed(self):
+        from test_health import Health
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); (root/'kuma.url').touch()
+            checks=Health().baseline()
+            report={'healthy':True,'checks':checks,'metrics':{},
+                    'health':o.h.evaluate(checks)}
+            with patch.object(o,'require_root'), patch.object(o,'layout',return_value=('x',o.UNIT_DIR,())), patch.object(o,'safe_root',side_effect=lambda p:p), patch.object(o.identity,'MonitorDB'), patch.object(o.m,'collect',return_value=report), patch.object(o,'status_healthy',side_effect=OverflowError('PRIVATE_SENTINEL')), patch.object(o.m,'push') as push:
+                self.assertEqual(o.run(root,'test','check'),1)
+                push.assert_called_once_with(root/'kuma.url',False,allow_http=False)
+                saved=json.loads((root/'last-check.json').read_text())
+                self.assertFalse(saved['healthy'])
+                self.assertEqual(saved['checks']['monitor'],'FAIL')
+                self.assertEqual(saved['health']['status'],'UNKNOWN')
+                self.assertEqual(saved['metrics']['monitor_error'],'OverflowError')
+                self.assertNotIn('PRIVATE_SENTINEL',json.dumps(saved))
+
     def test_no_existing_state_install(self):
         with patch.object(o,'require_root'),patch.object(o,'layout',return_value=('x',o.UNIT_DIR,())):
             with tempfile.TemporaryDirectory() as d:

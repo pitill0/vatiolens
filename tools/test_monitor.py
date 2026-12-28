@@ -60,6 +60,8 @@ class Monitor(unittest.TestCase):
         result=m.collect(db,self.root,min_free=0)
         self.assertFalse(result['healthy']);self.assertEqual(result['checks']['database'],'FAIL');self.assertNotIn('sensitive',json.dumps(result))
         self.assertEqual(result['checks']['archives'],'NOT_CONFIGURED')
+        self.assertEqual(result['health']['status'],'UNKNOWN')
+        self.assertEqual(result['health']['sources']['inverter']['freshness'],'UNKNOWN')
     def test_real_http_push(self):
         received=[]
         class Handler(BaseHTTPRequestHandler):

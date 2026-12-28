@@ -16,6 +16,7 @@ import urllib.request as request
 
 import backup as b
 import archive as a
+import health as h
 from monitor_identity import MonitorDB, private_text
 
 UTC = dt.timezone.utc
@@ -106,17 +107,22 @@ def archives(root, verify_hash):
 def collect(db, root, sources=None, backup_hours=30, min_free=2*1024**3,
             verify_hash=False, archive_root=None, require_oss=False, require_jobs=False, services=()):
     report={'checks':{},'metrics':{}}; checks=report['checks']; metrics=report['metrics']
+    unknown=set(); services=tuple(services)
     def run(name, fn):
         try:fn()
         except Exception as exc:
             # Never include SQL, payloads, credentials or URLs in the report.
             checks[name]='FAIL';metrics[name+'_error']=type(exc).__name__
+            unknown.add(name)
+            if name in SOURCES: unknown.add(name+'_continuity')
+            if name=='lifecycle': unknown.update(('oss','jobs'))
     def database():
         meta=query(db,"SELECT json_build_object('database',current_database(),'schema',(SELECT array_agg(version ORDER BY version) FROM telemetry.schema_migrations),'edition',current_setting('timescaledb.license'),'version',(SELECT extversion FROM pg_extension WHERE extname='timescaledb'),'bytes',pg_database_size(current_database()))")
         metrics['database']=meta
-        b.need(meta['database']=='vatiolens' and meta['schema']==[1,2,3] and meta['edition'] in ('apache','timescale'),'unexpected schema')
-        b.need(not isinstance(db,MonitorDB) or meta['edition']=='apache','restricted monitor currently supports Apache only')
-        checks['database']='PASS'
+        valid=meta['database']=='vatiolens' and meta['schema']==[1,2,3] and meta['edition'] in ('apache','timescale')
+        valid=valid and (not isinstance(db,MonitorDB) or meta['edition']=='apache')
+        checks['database']='PASS' if valid else 'FAIL'
+        if not valid: metrics['database_error']='RuntimeError'
     run('database',database)
     for table,(source,limit,gap) in SOURCES.items():
         def measure():
@@ -153,10 +159,19 @@ def collect(db, root, sources=None, backup_hours=30, min_free=2*1024**3,
     for index,name in enumerate(services):
         key=f'service_{index+1}'
         def service():
-            info=b.DB(name,db.log,db.d[0]=='sudo').identity();state=info['State'];health=state.get('Health',{}).get('Status')
+            service_db=b.DB(name,db.log,db.d[0]=='sudo')
+            result=json.loads(service_db.run(['inspect',name]))
+            b.need(len(result)==1,'unexpected service inspection')
+            info=result[0];state=info['State']
+            b.need(type(state['Running']) is bool,'invalid running state')
+            if not state['Running']:
+                checks[key]='FAIL';metrics[key+'_error']='RuntimeError';return
+            health=state.get('Health',{}).get('Status')
             metrics[key]={'health':health,'restarts':info['RestartCount']};checks[key]='PASS' if health in (None,'healthy') else 'FAIL'
         run(key,service)
     report['healthy']=not any(v=='FAIL' for v in checks.values())
+    report['health']=h.evaluate(checks,unknown=unknown,services=services,require_oss=require_oss,
+                                require_jobs=require_jobs,archive_configured=archive_root is not None)
     return report
 
 

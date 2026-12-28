@@ -125,3 +125,19 @@ API](https://github.com/louislam/uptime-kuma/wiki/Internal-API).
 The optional [dedicated Apache SQL identity](monitor-security.md) restricts check-only SQL access. Backups and Docker access retain a separate administrative boundary.
 
 The later restricted monitor identity and root-owned OPS timers are installed in the reference profile; the earlier gate itself did not install them. See [operations](operations.md) and [field acceptance](../../../docs/field-acceptance.md). Certificate lifecycle tooling is qualified separately but not yet scheduled.
+
+## Additive health contract v1 (shadow evaluation)
+
+`health` adds a versioned classification of the monitored contract; it does not
+certify WebUI or end-to-end API availability. `healthy`, legacy check values,
+exit codes and Kuma delivery remain governed by the existing FAIL rule.
+`health.status` is HEALTHY, DEGRADED, UNHEALTHY or UNKNOWN. Confirmed critical
+failures take precedence over unavailable observations, then degradation. One
+stale source degrades the contract; two confirmed stale sources are unhealthy.
+Continuity warnings and recoverability failures remain visible. Missing or
+failed observations are unknown, not successful; optional NOT_CONFIGURED is
+neutral only when permitted by configuration. Source availability and recovery
+remain UNKNOWN until separately observed. Reasons use stable codes, not raw
+exception messages. The services map identifies positional service checks.
+No new Kuma destinations or alert policy are activated by this change. Existing
+reference installations require a separate reviewed upgrade, not reinstall.

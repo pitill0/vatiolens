@@ -17,13 +17,14 @@ import urllib.parse as url
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import backup as b
 import monitor as m
+import health as h
 import monitor_identity as identity
 
 STATE = Path('/var/lib/vatiolens-ops')
 UNIT_DIR = Path('/etc/systemd/system')
 TEST_UNIT_DIR = Path('/run/systemd/system')
 FILES = ('backup.py','archive.py','monitor.py','monitor_identity.py','monitor_role.sql',
-         'monitor_oss_grants.sql','oss_rollups.py','operations.py')
+         'monitor_oss_grants.sql','oss_rollups.py','operations.py','health.py')
 UTC = dt.timezone.utc
 
 
@@ -189,7 +190,14 @@ def run(state,container,mode,project=None):
         report=m.collect(db,backup,min_free=8*1024**3,services=services)
         report['checks']['backup_scheduler']='PASS' if status_healthy(root/'backup-status.json') else 'FAIL'
         report['healthy']=not any(v=='FAIL' for v in report['checks'].values())
-    except Exception as exc:report['metrics']['monitor_error']=type(exc).__name__
+    except Exception as exc:
+        report['metrics']['monitor_error']=type(exc).__name__
+        report['checks']['monitor']='FAIL'
+        report['healthy']=False
+    unknown={key for key,value in report.get('health',{}).get('checks',{}).items() if value=='UNKNOWN'}
+    if 'monitor_error' in report['metrics']:
+        unknown.add('backup_scheduler')
+    report['health']=h.evaluate(report['checks'],unknown=unknown,services=services,supervised=True)
     report['at']=utc_now().isoformat()
     json_write(root/'last-check.json',report)
     print(json.dumps(report,sort_keys=True,allow_nan=False),flush=True)
