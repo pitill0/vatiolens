@@ -58,25 +58,65 @@ func runPersistent(ctx context.Context, c PersistentConfig, session Session, off
 	transportFailures := 0
 	initialPatternRetried := false
 	delay := c.Backoff
+	// A diagnostic episode follows the existing budget reset boundary. Its
+	// counters are local to this invocation; no protocol state is retained.
+	var episode, sessionID uint64
+	var recoveryStart time.Time
+	traceRecovery := func(event, details string) {
+		report(fmt.Sprintf("RECOVERY_TRACE version=1 event=%s episode=%d session=%d at=%s elapsed_us=%d%s", event, episode, sessionID, time.Now().UTC().Format(time.RFC3339Nano), time.Since(recoveryStart).Microseconds(), details))
+	}
+	defer func() {
+		if !recoveryStart.IsZero() {
+			outcome := "terminal"
+			if ctx.Err() != nil {
+				outcome = "cancelled"
+			}
+			traceRecovery("episode_end", " outcome="+outcome)
+		}
+	}()
 	for ctx.Err() == nil {
+		sessionID++
 		report("CONNECT_OBSERVE")
+		sessionStart := time.Now()
+		firstOffer := true
+		if !recoveryStart.IsZero() {
+			traceRecovery("session_start", "")
+		}
 		n, e := session(ctx, func(r cooperative.Result) error {
 			p, e := telemetry.LivePayload(c.Source, time.Now(), r.Decision.Mode, r.Correlation, r.Values)
 			if e != nil {
 				return e
 			}
-			return offer(p)
+			e = offer(p)
+			if e == nil && firstOffer && !recoveryStart.IsZero() {
+				firstOffer = false
+				traceRecovery("first_offer_returned", fmt.Sprintf(" session_elapsed_us=%d", time.Since(sessionStart).Microseconds()))
+			}
+			return e
 		})
+		if !recoveryStart.IsZero() {
+			traceRecovery("session_end", fmt.Sprintf(" session_elapsed_us=%d samples=%d failed=%t", time.Since(sessionStart).Microseconds(), n, e != nil))
+		}
 		if ctx.Err() != nil {
 			return nil
 		}
+		traceStandaloneTerminal := func(reason string) {
+			if recoveryStart.IsZero() {
+				report(fmt.Sprintf("RECOVERY_TRACE version=1 event=session_terminal episode=0 session=%d at=%s elapsed_us=0 reason=%s session_elapsed_us=%d samples=%d", sessionID, time.Now().UTC().Format(time.RFC3339Nano), reason, time.Since(sessionStart).Microseconds(), n))
+			}
+		}
 		if e == nil {
 			if n <= 0 {
+				traceStandaloneTerminal("empty_session")
 				return errors.New("empty session")
 			}
 			transportFailures, delay = 0, c.Backoff
 			initialPatternRetried = false
 			report("SESSION_COMPLETE")
+			if !recoveryStart.IsZero() {
+				traceRecovery("episode_end", " outcome=session_complete")
+				recoveryStart = time.Time{}
+			}
 			continue
 		}
 		reason := ""
@@ -86,6 +126,7 @@ func runPersistent(ctx context.Context, c PersistentConfig, session Session, off
 			// One fresh-socket recovery per completed-session interval. Neither
 			// absence nor transport errors replenish this independent budget.
 			if n != 0 || initialPatternRetried {
+				traceStandaloneTerminal("initial_pattern_exhausted")
 				return fmt.Errorf("initial pattern recovery exhausted: %w", e)
 			}
 			initialPatternRetried = true
@@ -102,16 +143,33 @@ func runPersistent(ctx context.Context, c PersistentConfig, session Session, off
 		default:
 			var ne net.Error
 			if !errors.As(e, &ne) && !errors.Is(e, io.EOF) && !errors.Is(e, io.ErrUnexpectedEOF) && !errors.Is(e, io.ErrShortWrite) {
+				traceStandaloneTerminal("non_retryable")
 				return e
 			}
 			transportFailures++
 			if transportFailures >= c.Attempts {
+				traceStandaloneTerminal("transport_exhausted")
 				return fmt.Errorf("recovery exhausted: %w", e)
 			}
 			reason = "session_transport"
 		}
+		if recoveryStart.IsZero() {
+			episode++
+			recoveryStart = time.Now()
+			traceRecovery("episode_start", fmt.Sprintf(" reason=%s trigger_session_elapsed_us=%d trigger_samples=%d", reason, time.Since(sessionStart).Microseconds(), n))
+		}
 		report(fmt.Sprintf("RECOVERY reason=%s backoff=%s transport_failures=%d", reason, pause, transportFailures))
-		if !wait(ctx, pause) {
+		cooldown := time.Duration(0)
+		if reason == "fresh_cycle_unavailable" {
+			cooldown = c.TimingCooldown
+		}
+		traceRecovery("wait_start", fmt.Sprintf(" reason=%s backoff_us=%d cooldown_min_us=%d effective_us=%d transport_failures=%d", reason, delay.Microseconds(), cooldown.Microseconds(), pause.Microseconds(), transportFailures))
+		waitStart := time.Now()
+		waited := wait(ctx, pause)
+		traceRecovery("wait_end", fmt.Sprintf(" actual_us=%d completed=%t", time.Since(waitStart).Microseconds(), waited))
+		if !waited {
+			traceRecovery("episode_end", " outcome=wait_interrupted")
+			recoveryStart = time.Time{}
 			return nil
 		}
 		// Saturating doubling avoids duration overflow, including after years

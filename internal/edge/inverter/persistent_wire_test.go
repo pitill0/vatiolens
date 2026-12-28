@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"os"
+	"strings"
 	"testing"
 	"time"
 	"vatiolens/internal/publisher/durable"
@@ -41,6 +42,7 @@ func runPersistentWire(t *testing.T, sink func([]byte), initialPrefix []uint16) 
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	calls, offers, tx := 0, 0, 0
+	var recoveryReports []string
 	e := runPersistent(ctx, persistentPolicy(), func(ctx context.Context, emit func(cooperative.Result) error) (int, error) {
 		calls++
 		c, s := net.Pipe()
@@ -126,7 +128,14 @@ func runPersistentWire(t *testing.T, sink func([]byte), initialPrefix []uint16) 
 		sink(p)
 		cancel()
 		return nil
-	}, func(string) {}, func(context.Context, time.Duration) bool { return true })
+	}, func(s string) {
+		if strings.HasPrefix(s, "RECOVERY_TRACE ") {
+			recoveryReports = append(recoveryReports, s)
+		}
+	}, func(context.Context, time.Duration) bool { return true })
+	if strings.Count(strings.Join(recoveryReports, "\n"), "event=first_offer_returned") != 1 || !strings.Contains(strings.Join(recoveryReports, "\n"), "event=first_offer_returned episode=1 session=6") {
+		t.Fatal(recoveryReports)
+	}
 	if e != nil || calls != 6 || offers != 1 || tx != 2 {
 		t.Fatal(calls, offers, tx, e)
 	}
