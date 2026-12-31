@@ -18,13 +18,14 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import backup as b
 import monitor as m
 import health as h
+import alerts as alerts
 import monitor_identity as identity
 
 STATE = Path('/var/lib/vatiolens-ops')
 UNIT_DIR = Path('/etc/systemd/system')
 TEST_UNIT_DIR = Path('/run/systemd/system')
 FILES = ('backup.py','archive.py','monitor.py','monitor_identity.py','monitor_role.sql',
-         'monitor_oss_grants.sql','oss_rollups.py','operations.py','health.py')
+         'monitor_oss_grants.sql','oss_rollups.py','operations.py','health.py','alerts.py')
 UTC = dt.timezone.utc
 
 
@@ -202,7 +203,9 @@ def run(state,container,mode,project=None):
     json_write(root/'last-check.json',report)
     print(json.dumps(report,sort_keys=True,allow_nan=False),flush=True)
     path=root/'kuma.url'
-    if path.exists() or path.is_symlink():
+    if alerts.present(root/'kuma-scoped'):
+        alerts.deliver(root,report,services,m.push,identity.private_text,json_write)
+    elif path.exists() or path.is_symlink():
         allow_http=(root/'kuma.allow-http').exists()
         m.push(path,report['healthy'],allow_http=allow_http)
     return 0 if report['healthy'] else 1
@@ -226,12 +229,18 @@ def main():
         s.add_argument('--state',type=Path,default=STATE);s.add_argument('--container',default='svc-timescaledb');s.add_argument('--project')
     s=sub.add_parser('configure-kuma');s.add_argument('--allow-http',action='store_true')
     s=sub.add_parser('test-kuma');s.add_argument('status',choices=('up','down'))
+    s=sub.add_parser('configure-kuma-scoped');s.add_argument('--allow-http',action='store_true')
+    sub.add_parser('cutover-kuma-scoped')
     a=p.parse_args()
     try:
         if a.command=='install':install(a.state,a.container,a.project);return 0
         if a.command=='run':return run(a.state,a.container,a.mode,a.project)
         if a.command=='configure-kuma':configure_kuma(a.allow_http);return 0
         require_root();root=safe_root(STATE)
+        if a.command=='configure-kuma-scoped':
+            alerts.configure(root,kuma_url,identity.private_text,write_atomic,json_write,a.allow_http);return 0
+        if a.command=='cutover-kuma-scoped':
+            alerts.cutover(root,identity.private_text);return 0
         m.push(root/'kuma.url',a.status=='up',allow_http=(root/'kuma.allow-http').exists());print('KUMA_TEST='+a.status.upper()+' PASS');return 0
     except Exception as exc:
         print('OPS=FAIL '+type(exc).__name__,file=sys.stderr,flush=True);return 1

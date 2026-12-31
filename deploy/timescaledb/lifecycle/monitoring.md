@@ -141,3 +141,45 @@ remain UNKNOWN until separately observed. Reasons use stable codes, not raw
 exception messages. The services map identifies positional service checks.
 No new Kuma destinations or alert policy are activated by this change. Existing
 reference installations require a separate reviewed upgrade, not reinstall.
+
+## Scoped operational Kuma alerts (optional)
+
+The Health v1 diagnostic contract, legacy `healthy` boolean, check exit code
+and telemetry freshness/continuity metrics are unchanged. Configure four Push
+monitors with a 180-second heartbeat interval, no retries and no repeated
+notifications. Keep their notification channels disabled during initial
+validation. On the dedicated host, use `operations.py configure-kuma-scoped`
+(as root, interactively). Paste the Push URLs in Core, Grid, Inverter,
+Recoverability order. The URLs are written only to private 0600 files under
+`kuma-scoped/`; HTTP requires an explicit `--allow-http` operator opt-in. The
+standard default query copied from the Kuma UI is accepted and stripped.
+
+| Scope | Operational decision |
+| --- | --- |
+| Core | DOWN if database, disk or configured service checks are not confirmed healthy, or the monitor itself fails. |
+| Grid | DOWN at observed data age >120 s; after a DOWN, clear only on confirmed age <=30 s. |
+| Inverter | DOWN at observed data age >600 s; after a DOWN, clear only on confirmed age <=120 s. |
+| Recoverability | DOWN after 900 s of continuously observed degradation; clear on confirmed healthy. |
+
+A successful source query finding no sample is DOWN. Invalid or unavailable
+source/recoverability observations withhold their heartbeat (Kuma can report
+monitoring absence after 180 s). No synthetic UP is sent for unknown data.
+Continuity warnings alone do not trigger a source alert. Core does not inherit
+the diagnostic both-sources-stale aggregation; each sustained source loss is
+reported separately. Core does not establish WebUI/end-to-end availability.
+A prolonged shared dependency failure may produce multiple missing-heartbeat
+notifications. The 900 s grace starts on the first observed degradation; gaps
+between observations over 180 s restart an unlatched grace. A latched DOWN
+persists until a valid healthy observation. Persistent state survives service
+restarts and is not reset when a file is corrupt.
+
+During migration, the existing legacy push continues in parallel. Once the
+four scoped monitors have received real heartbeats and show the expected
+states, enable their notification channels and pause the old monitor in Kuma.
+Run `operations.py cutover-kuma-scoped` as root to stop legacy delivery;
+this requires recent ACKs for all four scopes and preserves the original URL.
+Do not use the legacy `test-kuma` command to test scoped monitors. No Kuma
+SQLite changes, token exports or synthetic DOWN messages are required.
+The private `kuma-scoped/status.json` contains only scope/status/ACK metadata,
+not URLs. All requests use the existing push transport in parallel; failure
+of one request does not prevent attempts to the other scopes.

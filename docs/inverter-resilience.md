@@ -175,3 +175,8 @@ identify decisions and reasons but cannot measure each external-cycle phase.
 Build and rollout records must associate the exact source revision and tree,
 toolchain, build command and executable SHA256 with the deployed image identity.
 An absent Go VCS setting is not evidence of a particular historical revision.
+
+## December 2026 field qualification
+
+See [resilience field results](resilience-field-results.md) for the final
+recovery decision, operational alert policy and qualification limitations.
